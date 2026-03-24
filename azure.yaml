@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: mcp-agent-langchainjs
+metadata:
+  template: mcp-agent-langchainjs@1.0.0
+
+services:
+  burger-api:
+    project: ./packages/burger-api
+    language: ts
+    host: function
+
+  burger-mcp:
+    project: ./packages/burger-mcp
+    language: ts
+    host: function
+
+  burger-webapp:
+    project: ./packages/burger-webapp
+    dist: dist
+    language: ts
+    host: staticwebapp
+    # Needed to get the BURGER_API_URL env var set
+    hooks:
+      predeploy:
+        run: npm run build
+
+  agent-api:
+    project: ./packages/agent-api
+    language: ts
+    host: function
+
+  agent-webapp:
+    project: ./packages/agent-webapp
+    dist: dist
+    language: ts
+    host: staticwebapp
+
+hooks:
+  postprovision:
+    run: azd env get-values > .env
+  postup:
+    run: npm run -s env
